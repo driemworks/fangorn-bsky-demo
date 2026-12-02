@@ -1,12 +1,14 @@
 import { logbook } from "@fangorn-network/logbook";
 import { poll } from "@fangorn-network/logbook/sources";
 
-if (!process.env.APP_URL || !process.env.FANGORN_TOKEN) 
+if (!process.env.APP_URL || !process.env.FANGORN_TOKEN || !process.env.REPO_NAME)
     throw new Error("One or more env vars are not set.")
 
 const lb = logbook({
     app: process.env.APP_URL,
     token: process.env.FANGORN_TOKEN,
+    // publish batch every 2 hrs = 60 secs * 120
+    every: 60_000 * 120
 });
 
 
@@ -27,7 +29,7 @@ const HANDLES = [
 const stops = HANDLES.map((handle) =>
     poll(lb, {
         url: `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(handle)}&filter=posts_no_replies&limit=30`,
-        repo: "lb-bsky-demo",
+        repo: process.env.REPO_NAME,
         every: 60_000,
         items: "feed",
         // Extract the unique record key from the AT URI (at://did:plc:.../app.bsky.feed.post/<rkey>)
